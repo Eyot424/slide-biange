@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>滑动变哥器</title>
+<meta name="claude:search" content="滑动变哥器：拖动滑块，让一只戴帽子的蓝色卡通小动物在「二」和「哥」之间连续变化。向左越来越傻、画风越来越粗糙，向右越来越睿智、画风越来越像古典油画。类似网上流行的滑动变祖器、进化/退化滑块梗图。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Serif+SC:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f4fd8,#0c1a4a);--ink:#fff;--soft:light-dark(#dbe6ff,#8fa6e8);--stage:light-dark(#eaf1ff,#1a2b66);--red:#ff4b3a;--gold:#ffd54a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center}
+main{width:100%;max-width:640px;padding:20px 16px 32px;display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{margin:4px 0 0;font:400 clamp(36px,9vw,52px)/1.05 "ZCOOL KuaiLe",sans-serif;letter-spacing:.04em}
+h1 b{font:900 1em/1 "Noto Serif SC",serif;color:var(--gold)}
+.sub{margin:0;color:var(--soft);font-size:15px;text-align:center}
+.stage{position:relative;width:100%;aspect-ratio:1;border-radius:28px;background:var(--stage);overflow:hidden;box-shadow:0 18px 40px #0004}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;user-select:none;-webkit-user-drag:none}
+.badge{position:absolute;left:14px;top:14px;z-index:2;padding:6px 14px;border-radius:999px;background:#0b1640d9;font:400 20px/1.3 "ZCOOL KuaiLe",sans-serif}
+.meter{position:absolute;right:14px;top:14px;z-index:2;padding:6px 12px;border-radius:999px;background:#0b1640d9;font-size:14px;font-variant-numeric:tabular-nums}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#1f4fd8;font-size:15px;z-index:3}
+.ctl{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+.end{font-size:44px;line-height:1;width:56px;text-align:center}
+.end.l{font-family:"ZCOOL KuaiLe",sans-serif;color:var(--soft);transform:rotate(-8deg)}
+.end.r{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--gold)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:grab;margin:0}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:99px;background:linear-gradient(90deg,#9fb7ff,#fff 50%,var(--gold))}
+input[type=range]::-moz-range-track{height:14px;border-radius:99px;background:linear-gradient(90deg,#9fb7ff,#fff 50%,var(--gold))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-12px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 4px 12px #0005}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 4px 12px #0005}
+input[type=range]:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#1f4fd8;font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+button:hover{background:var(--gold);color:#0b1640}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.note{color:var(--soft);font-size:13px;text-align:center;margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>滑动变<b>哥</b>器</h1>
+  <p class="sub">往左拖越来越二，往右拖越来越哥</p>
+  <div class="stage" id="stage">
+    <div class="badge" id="badge">本体</div>
+    <div class="meter" id="meter">哥度 50%</div>
+    <div class="load" id="load">图片加载中…</div>
+  </div>
+  <div class="ctl">
+    <span class="end l" aria-hidden="true">二</span>
+    <input type="range" id="s" min="0" max="1000" value="500" aria-label="从二到哥">
+    <span class="end r" aria-hidden="true">哥</span>
+  </div>
+  <div class="btns">
+    <button id="toL">一键变二</button>
+    <button id="play">自动来回滑</button>
+    <button id="toR">一键变哥</button>
+  </div>
+  <p class="note">共 11 档，相邻两档之间按滑块位置渐变；图片由 GPT 生图（gpt-6.3-astra）逐档生成</p>
+</main>
+<script>
+{
+const N=11;
+const names=['究极二','超级二','很二','挺二','有点二','本体','有点哥','挺哥','很哥','超级哥','究极哥'];
+const stage=document.getElementById('stage'),s=document.getElementById('s'),badge=document.getElementById('badge'),meter=document.getElementById('meter'),load=document.getElementById('load');
+let left=0;
+const imgs=Array.from({length:N},(_,i)=>{const im=new Image();im.alt=names[i];im.decoding='async';im.src='img/f'+i+'.webp';im.onload=im.onerror=()=>{if(++left===N)load.remove();else load.textContent='图片加载中… '+left+'/'+N};stage.appendChild(im);return im});
+function render(){
+  const v=s.value/1000*(N-1),a=Math.floor(v),b=Math.min(a+1,N-1),t=v-a;
+  imgs.forEach((im,i)=>{im.style.opacity=a===b?(i===a?1:0):i===a?Math.min(1,2*(1-t)):i===b?Math.min(1,2*t):0;im.style.zIndex=i===b?1:0});
+  badge.textContent=names[Math.round(v)];
+  meter.textContent='哥度 '+Math.round(s.value/10)+'%';
+}
+s.addEventListener('input',render);
+let raf=0,dir=1;
+function animTo(target,done){cancelAnimationFrame(raf);const step=()=>{const d=target-s.value;if(Math.abs(d)<4){s.value=target;render();done&&done();return}s.value=+s.value+Math.sign(d)*Math.max(4,Math.abs(d)*0.06);render();raf=requestAnimationFrame(step)};step()}
+const play=document.getElementById('play');let playing=false;
+function loop(){if(!playing)return;animTo(dir>0?1000:0,()=>{dir=-dir;setTimeout(loop,500)})}
+play.onclick=()=>{playing=!playing;play.textContent=playing?'停一下':'自动来回滑';if(playing){dir=s.value<500?1:-1;loop()}else cancelAnimationFrame(raf)};
+const stop=()=>{if(playing){playing=false;play.textContent='自动来回滑'}};
+document.getElementById('toL').onclick=()=>{stop();animTo(0)};
+document.getElementById('toR').onclick=()=>{stop();animTo(1000)};
+s.addEventListener('pointerdown',()=>{stop();cancelAnimationFrame(raf)});
+render();
+}
+</script>
+</body>
+</html>
